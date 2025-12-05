@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shoolin Build Tech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Space Grotesk', 'sans-serif'],
+            },
+            colors: {
+              brand: {
+                dark: '#0f172a',
+                gold: '#d4af37',
+                light: '#f8fafc',
+                accent: '#334155'
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body {
+        background-color: #0f172a;
+        color: #f8fafc;
+        overflow-x: hidden;
+      }
+      .perspective-container {
+        perspective: 1000px;
+      }
+      /* Hide scrollbar for cleaner look */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0f172a;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #d4af37;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.556.0",
+    "react-dom/client": "https://aistudiocdn.com/react-dom@^19.2.1/client",
+    "react-router-dom": "https://aistudiocdn.com/react-router-dom@^6.22.0",
+    "react": "https://aistudiocdn.com/react@^19.2.1",
+    "framer-motion": "https://aistudiocdn.com/framer-motion@^12.23.25",
+    "react/": "https://aistudiocdn.com/react@^19.2.1/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.31.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel" data-type="module">
+      import React, { useState, useEffect } from 'react';
+      import ReactDOM from 'react-dom/client';
+      import { HashRouter, Routes, Route, useLocation, Link } from 'react-router-dom';
+      import { 
+        Menu, X, Hammer, Facebook, Twitter, Instagram, Linkedin, Mail, Phone, MapPin, 
+        ArrowRight, Ruler, BrickWall, PaintBucket, HardHat, CheckCircle2, 
+        Home as HomeIcon, Building2, Paintbrush, Users, Clock 
+      } from 'lucide-react';
+      import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+
+      // --- Header Component ---
+      const Header = () => {
+        const [isScrolled, setIsScrolled] = useState(false);
+        const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+        const location = useLocation();
+
+        useEffect(() => {
+          const handleScroll = () => {
+            setIsScrolled(window.scrollY > 50);
+          };
+          window.addEventListener('scroll', handleScroll);
+          return () => window.removeEventListener('scroll', handleScroll);
+        }, []);
+
+        const navLinks = [
+          { name: 'Home', path: '/' },
+          { name: 'Services', path: '/services' },
+          { name: 'Portfolio', path: '/portfolio' },
+          { name: 'Contact', path: '/contact' },
+        ];
+
+        return (
+          <nav
+            className={`fixed w-full z-40 transition-all duration-300 ${
+              isScrolled ? 'bg-brand-dark/90 backdrop-blur-md py-4 shadow-xl' : 'bg-transparent py-6'
+            }`}
+          >
+            <div className="container mx-auto px-6 flex justify-between items-center">
+              <Link to="/" className="flex items-center gap-2 group">
+                <div className="w-10 h-10 bg-brand-gold rounded flex items-center justify-center group-hover:rotate-12 transition-transform duration-300">
+                   <Hammer className="text-brand-dark w-6 h-6" />
+                </div>
+                <span className="text-2xl font-display font-bold text-white tracking-wide">
+                  SHOOLIN<span className="text-brand-gold">.</span>
+                </span>
+              </Link>
+
+              <div className="hidden md:flex items-center gap-8">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.name}
+                    to={link.path}
+                    className={`text-sm font-medium tracking-wider hover:text-brand-gold transition-colors relative group ${
+                      location.pathname === link.path ? 'text-brand-gold' : 'text-gray-300'
+                    }`}
+                  >
+                    {link.name.toUpperCase()}
+                    <span className={`absolute -bottom-1 left-0 w-0 h-0.5 bg-brand-gold transition-all duration-300 group-hover:w-full ${location.pathname === link.path ? 'w-full' : ''}`}></span>
+                  </Link>
+                ))}
+                <Link to="/contact">
+                  <button className="px-6 py-2 border border-brand-gold text-brand-gold hover:bg-brand-gold hover:text-brand-dark transition-all duration-300 font-medium">
+                    GET QUOTE
+                  </button>
+                </Link>
+              </div>
+
+              <button
+                className="md:hidden text-white"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              >
+                {mobileMenuOpen ? <X /> : <Menu />}
+              </button>
+            </div>
+
+            <AnimatePresence>
+              {mobileMenuOpen && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="md:hidden bg-brand-dark border-t border-gray-800 overflow-hidden"
+                >
+                  <div className="flex flex-col p-6 gap-4">
+                    {navLinks.map((link) => (
+                      <Link
+                        key={link.name}
+                        to={link.path}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="text-gray-300 hover:text-brand-gold text-lg font-medium"
+                      >
+                        {link.name}
+                      </Link>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </nav>
+        );
+      };
+
+      // --- Footer Component ---
+      const Footer = () => {
+        return (
+          <footer className="bg-brand-dark border-t border-gray-800 pt-20 pb-10">
+            <div className="container mx-auto px-6">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <div className="space-y-6">
+                  <h3 className="text-2xl font-display font-bold text-white">
+                    SHOOLIN<span className="text-brand-gold">.</span>
+                  </h3>
+                  <p className="text-gray-400 leading-relaxed">
+                    Transforming visions into reality. We build spaces that inspire, endure, and elevate the human experience through cutting-edge design and solid construction.
+                  </p>
+                  <div className="flex gap-4">
+                    {[Facebook, Twitter, Instagram, Linkedin].map((Icon, i) => (
+                      <a key={i} href="#" className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:bg-brand-gold hover:text-brand-dark transition-all duration-300">
+                        <Icon className="w-5 h-5" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="text-white font-bold mb-6">Quick Links</h4>
+                  <ul className="space-y-4">
+                    {['Home', 'About Us', 'Services', 'Projects', 'Careers'].map((item) => (
+                      <li key={item}>
+                        <Link to="/" className="text-gray-400 hover:text-brand-gold transition-colors">
+                          {item}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-white font-bold mb-6">Services</h4>
+                  <ul className="space-y-4">
+                    {['Residential Construction', 'Commercial Design', 'Renovation', 'Architecture', 'Interior Styling'].map((item) => (
+                      <li key={item} className="text-gray-400">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-white font-bold mb-6">Contact Us</h4>
+                  <ul className="space-y-6">
+                    <li className="flex gap-4 text-gray-400">
+                      <MapPin className="w-6 h-6 text-brand-gold shrink-0" />
+                      <span>1234 Design Avenue, Tech Park,<br/>Mumbai, MH 400001</span>
+                    </li>
+                    <li className="flex gap-4 text-gray-400">
+                      <Phone className="w-5 h-5 text-brand-gold shrink-0" />
+                      <span>+91 987 654 3210</span>
+                    </li>
+                    <li className="flex gap-4 text-gray-400">
+                      <Mail className="w-5 h-5 text-brand-gold shrink-0" />
+                      <span>hello@shoolinbuild.tech</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-gray-500 text-sm">
+                <p>© 2024 Shoolin Build Tech. All rights reserved.</p>
+                <div className="flex gap-6 mt-4 md:mt-0">
+                  <a href="#" className="hover:text-white">Privacy Policy</a>
+                  <a href="#" className="hover:text-white">Terms of Service</a>
+                </div>
+              </div>
+            </div>
+          </footer>
+        );
+      };
+
+      // --- Hero Component ---
+      const Hero = () => {
+        const { scrollY } = useScroll();
+        const y = useTransform(scrollY, [0, 500], [0, 200]);
+        const opacity = useTransform(scrollY, [0, 300], [1, 0]);
+
+        return (
+          <section className="relative h-screen w-full overflow-hidden flex items-center justify-center bg-brand-dark">
+            <motion.div 
+              style={{ y, opacity }}
+              className="absolute inset-0 z-0"
+            >
+              <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/50 to-transparent z-10" />
+              <img 
+                src="https://picsum.photos/1920/1080" 
+                alt="Modern Architecture" 
+                className="w-full h-full object-cover opacity-60"
+              />
+            </motion.div>
+
+            <div className="container mx-auto px-6 z-20 relative perspective-container">
+              <motion.div
+                initial={{ opacity: 0, rotateX: 20, y: 100 }}
+                animate={{ opacity: 1, rotateX: 0, y: 0 }}
+                transition={{ duration: 1, type: "spring", bounce: 0.4 }}
+                className="max-w-4xl"
+              >
+                <motion.div 
+                  initial={{ opacity: 0, x: -50 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.5, duration: 0.8 }}
+                  className="flex items-center gap-4 mb-6"
+                >
+                  <div className="h-[1px] w-20 bg-brand-gold"></div>
+                  <span className="text-brand-gold tracking-[0.2em] font-medium uppercase">Premium Construction</span>
+                </motion.div>
+
+                <h1 className="text-5xl md:text-7xl lg:text-8xl font-display font-bold text-white leading-[1.1] mb-8">
+                  Building Dreams <br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-gold to-yellow-200">
+                    Crafting Legacy
+                  </span>
+                </h1>
+
+                <p className="text-gray-300 text-lg md:text-xl max-w-2xl mb-12 leading-relaxed font-light">
+                  Shoolin Build Tech merges cutting-edge technology with timeless craftsmanship. We create spaces that stand the test of time and define the future of living.
+                </p>
+
+                <div className="flex flex-col md:flex-row gap-6">
+                  <Link to="/portfolio">
+                    <motion.button 
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="px-8 py-4 bg-brand-gold text-brand-dark font-bold text-lg rounded-sm hover:bg-white transition-colors flex items-center gap-2 group"
+                    >
+                      View Our Work
+                      <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                    </motion.button>
+                  </Link>
+                  <Link to="/contact">
+                    <motion.button 
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="px-8 py-4 border border-white text-white font-medium text-lg rounded-sm hover:bg-white hover:text-brand-dark transition-colors"
+                    >
+                      Start a Project
+                    </motion.button>
+                  </Link>
+                </div>
+              </motion.div>
+            </div>
+
+            <motion.div 
+              animate={{ y: [0, -20, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute top-1/4 right-10 w-64 h-64 bg-brand-gold/10 rounded-full blur-3xl z-10"
+            />
+          </section>
+        );
+      };
+
+      // --- Home Page ---
+      const stats = [
+        { label: 'Projects Completed', value: '150+' },
+        { label: 'Happy Clients', value: '120+' },
+        { label: 'Years Experience', value: '15' },
+        { label: 'Awards Won', value: '12' },
+      ];
+
+      const features = [
+        { 
+          icon: Ruler, 
+          title: 'Precise Planning', 
+          desc: 'Using AI and CAD for millimeter-perfect architectural blueprints.' 
+        },
+        { 
+          icon: BrickWall, 
+          title: 'Quality Materials', 
+          desc: 'Sourcing only premium grade materials for longevity and safety.' 
+        },
+        { 
+          icon: PaintBucket, 
+          title: 'Modern Interiors', 
+          desc: 'Trend-setting interior designs that reflect your personality.' 
+        },
+        { 
+          icon: HardHat, 
+          title: 'Expert Execution', 
+          desc: 'Certified engineers and craftsmen ensuring timely delivery.' 
+        },
+      ];
+
+      const Home = () => {
+        return (
+          <div className="bg-white">
+            <Hero />
+            
+            <section className="py-24 bg-white relative">
+              <div className="container mx-auto px-6">
+                <div className="flex flex-col lg:flex-row gap-16 items-center">
+                  <motion.div 
+                    initial={{ opacity: 0, x: -50 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    className="lg:w-1/2"
+                  >
+                    <div className="relative">
+                      <div className="absolute -top-4 -left-4 w-24 h-24 bg-brand-gold/20 -z-10" />
+                      <img 
+                        src="https://picsum.photos/600/600" 
+                        alt="Construction Site" 
+                        className="w-full h-auto object-cover rounded shadow-2xl"
+                      />
+                      <div className="absolute -bottom-10 -right-10 bg-brand-dark p-8 rounded shadow-xl text-white hidden md:block">
+                        <p className="text-4xl font-bold font-display text-brand-gold">15+</p>
+                        <p className="text-sm tracking-wider uppercase">Years of Excellence</p>
+                      </div>
+                    </div>
+                  </motion.div>
+
+                  <motion.div 
+                    initial={{ opacity: 0, x: 50 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    className="lg:w-1/2"
+                  >
+                    <h2 className="text-brand-gold font-bold tracking-widest uppercase mb-2">Who We Are</h2>
+                    <h3 className="text-4xl md:text-5xl font-display font-bold text-brand-dark mb-6">
+                      Redefining the Art of Construction
+                    </h3>
+                    <p className="text-gray-600 leading-relaxed mb-8 text-lg">
+                      At Shoolin Build Tech, we don't just build structures; we craft environments that elevate lifestyles. 
+                      Combining traditional wisdom with modern engineering, we deliver projects that are aesthetically stunning 
+                      and structurally superior.
+                    </p>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                      {['Certified Architects', 'Premium Finishes', 'On-Time Delivery', '24/7 Support'].map((item) => (
+                        <div key={item} className="flex items-center gap-3">
+                          <CheckCircle2 className="text-brand-gold w-5 h-5" />
+                          <span className="font-medium text-gray-800">{item}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <Link to="/contact">
+                      <button className="px-8 py-3 bg-brand-dark text-white font-medium hover:bg-brand-gold hover:text-brand-dark transition-all">
+                        Contact Us
+                      </button>
+                    </Link>
+                  </motion.div>
+                </div>
+              </div>
+            </section>
+
+            <section className="py-20 bg-brand-dark text-white">
+              <div className="container mx-auto px-6">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+                  {stats.map((stat, index) => (
+                    <motion.div 
+                      key={stat.label}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: index * 0.1 }}
+                      className="text-center"
+                    >
+                      <p className="text-5xl font-display font-bold text-brand-gold mb-2">{stat.value}</p>
+                      <p className="text-gray-400 uppercase tracking-widest text-sm">{stat.label}</p>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section className="py-24 bg-slate-50">
+              <div className="container mx-auto px-6">
+                <div className="text-center mb-16">
+                  <h2 className="text-4xl font-display font-bold text-brand-dark mb-4">Our Core Expertise</h2>
+                  <p className="text-gray-600 max-w-2xl mx-auto">Comprehensive solutions for residential and commercial spaces.</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                  {features.map((feature, index) => (
+                    <motion.div
+                      key={feature.title}
+                      initial={{ opacity: 0, y: 30 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: index * 0.1 }}
+                      whileHover={{ y: -10 }}
+                      className="bg-white p-8 rounded shadow-lg hover:shadow-2xl transition-all duration-300 border-t-4 border-transparent hover:border-brand-gold"
+                    >
+                      <div className="w-14 h-14 bg-brand-gold/10 rounded-full flex items-center justify-center mb-6 text-brand-gold">
+                        <feature.icon className="w-7 h-7" />
+                      </div>
+                      <h3 className="text-xl font-bold text-brand-dark mb-3">{feature.title}</h3>
+                      <p className="text-gray-500 leading-relaxed text-sm">
+                        {feature.desc}
+                      </p>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+             <section className="flex flex-col md:flex-row h-96">
+               {[1, 2, 3, 4].map((item) => (
+                 <div key={item} className="flex-1 relative group overflow-hidden">
+                   <img 
+                    src={`https://picsum.photos/600/800?random=${item}`} 
+                    alt="Project" 
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                   />
+                   <div className="absolute inset-0 bg-brand-dark/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                      <div className="text-center p-4">
+                        <h3 className="text-white text-xl font-bold mb-2">Modern Villa {item}</h3>
+                        <Link to="/portfolio" className="text-brand-gold uppercase text-sm font-bold tracking-widest border-b border-brand-gold pb-1">View Project</Link>
+                      </div>
+                   </div>
+                 </div>
+               ))}
+             </section>
+
+          </div>
+        );
+      };
+
+      // --- Services Page ---
+      const servicesList = [
+        {
+          icon: HomeIcon,
+          title: 'Residential Construction',
+          description: 'From luxury villas to apartment complexes, we build homes that resonate with comfort and class. Full turnkey solutions included.',
+          features: ['Custom Home Design', 'Structural Engineering', 'Smart Home Integration']
+        },
+        {
+          icon: Paintbrush,
+          title: 'Interior Design',
+          description: 'Transforming empty spaces into living art. Our interior designers curate furniture, lighting, and decor to match your style.',
+          features: ['Space Planning', 'Furniture Selection', 'Lighting Design']
+        },
+        {
+          icon: Building2,
+          title: 'Commercial Projects',
+          description: 'We build offices, retail spaces, and hospitality venues that drive business success through functional and aesthetic design.',
+          features: ['Office Layouts', 'Retail Fitouts', 'Safety Compliance']
+        },
+        {
+          icon: Hammer,
+          title: 'Renovation & Remodeling',
+          description: 'Breathe new life into old structures. We specialize in structural repairs, modern upgrades, and heritage restoration.',
+          features: ['Kitchen & Bath Remodel', 'Structural Repairs', 'Facade Facelifts']
+        },
+        {
+          icon: Users,
+          title: 'Consultation & Planning',
+          description: 'Expert advice on feasibility, costing, and project management before the first brick is laid.',
+          features: ['Cost Estimation', '3D Modeling', 'Permit Acquisition']
+        },
+      ];
+
+      const Services = () => {
+        return (
+          <div className="pt-20 bg-slate-50 min-h-screen">
+            <div className="bg-brand-dark text-white py-20">
+              <div className="container mx-auto px-6 text-center">
+                <motion.h1 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-4xl md:text-6xl font-display font-bold mb-6"
+                >
+                  Our Services
+                </motion.h1>
+                <p className="text-xl text-gray-300 max-w-2xl mx-auto">
+                  Comprehensive construction and design solutions tailored to your unique needs.
+                </p>
+              </div>
+            </div>
+
+            <div className="container mx-auto px-6 py-20">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {servicesList.map((service, index) => (
+                  <motion.div
+                    key={service.title}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                    className="bg-white p-8 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 group"
+                  >
+                    <div className="w-16 h-16 bg-brand-light rounded-full flex items-center justify-center mb-6 text-brand-gold group-hover:bg-brand-gold group-hover:text-white transition-colors">
+                      <service.icon className="w-8 h-8" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-brand-dark mb-4">{service.title}</h3>
+                    <p className="text-gray-600 mb-6 leading-relaxed">
+                      {service.description}
+                    </p>
+                    <ul className="space-y-3 mb-8">
+                      {service.features.map((feature) => (
+                        <li key={feature} className="flex items-center text-sm text-gray-500">
+                          <div className="w-1.5 h-1.5 bg-brand-gold rounded-full mr-2"></div>
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                    <button className="text-brand-dark font-bold text-sm uppercase tracking-wider flex items-center gap-2 group-hover:gap-4 transition-all">
+                      Learn More <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // --- Portfolio Page ---
+      const projects = [
+        { id: 1, title: 'Azure Villa', category: 'Residential', img: 'https://picsum.photos/600/800?random=10' },
+        { id: 2, title: 'Tech Hub Office', category: 'Commercial', img: 'https://picsum.photos/600/800?random=11' },
+        { id: 3, title: 'Skyline Apartment', category: 'Interior', img: 'https://picsum.photos/600/800?random=12' },
+        { id: 4, title: 'Green Valley Resort', category: 'Commercial', img: 'https://picsum.photos/600/800?random=13' },
+        { id: 5, title: 'Modern Loft', category: 'Interior', img: 'https://picsum.photos/600/800?random=14' },
+        { id: 6, title: 'Lakeside Mansion', category: 'Residential', img: 'https://picsum.photos/600/800?random=15' },
+      ];
+
+      const filters = ['All', 'Residential', 'Commercial', 'Interior'];
+
+      const Portfolio = () => {
+        const [activeFilter, setActiveFilter] = useState('All');
+
+        const filteredProjects = activeFilter === 'All' 
+          ? projects 
+          : projects.filter(p => p.category === activeFilter);
+
+        return (
+          <div className="pt-20 bg-white min-h-screen">
+             <div className="bg-brand-dark text-white py-20">
+              <div className="container mx-auto px-6 text-center">
+                <motion.h1 
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="text-4xl md:text-6xl font-display font-bold mb-6"
+                >
+                  Our Masterpieces
+                </motion.h1>
+                <p className="text-xl text-gray-300">Explore a gallery of our finest work.</p>
+              </div>
+            </div>
+
+            <div className="container mx-auto px-6 py-12">
+              {/* Filters */}
+              <div className="flex flex-wrap justify-center gap-4 mb-12">
+                {filters.map((filter) => (
+                  <button
+                    key={filter}
+                    onClick={() => setActiveFilter(filter)}
+                    className={`px-6 py-2 rounded-full text-sm font-bold uppercase tracking-wider transition-all ${
+                      activeFilter === filter 
+                        ? 'bg-brand-gold text-brand-dark shadow-lg scale-105' 
+                        : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                    }`}
+                  >
+                    {filter}
+                  </button>
+                ))}
+              </div>
+
+              {/* Gallery */}
+              <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <AnimatePresence>
+                  {filteredProjects.map((project) => (
+                    <motion.div
+                      layout
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      key={project.id}
+                      className="group relative overflow-hidden rounded-xl shadow-lg cursor-pointer aspect-[3/4]"
+                    >
+                      <img 
+                        src={project.img} 
+                        alt={project.title} 
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-8">
+                        <h3 className="text-2xl font-bold text-white mb-1">{project.title}</h3>
+                        <p className="text-brand-gold font-medium uppercase text-sm tracking-wider">{project.category}</p>
+                      </div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+            </div>
+          </div>
+        );
+      };
+
+      // --- Contact Page ---
+      const Contact = () => {
+        return (
+          <div className="pt-20 bg-slate-50 min-h-screen">
+             <div className="bg-brand-dark text-white py-16">
+              <div className="container mx-auto px-6 text-center">
+                <h1 className="text-4xl md:text-5xl font-display font-bold">Get In Touch</h1>
+              </div>
+            </div>
+
+            <div className="container mx-auto px-6 py-20">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                <motion.div 
+                  initial={{ opacity: 0, x: -30 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="space-y-8"
+                >
+                  <div>
+                    <h2 className="text-3xl font-bold text-brand-dark mb-4">Let's Build Something Great</h2>
+                    <p className="text-gray-600 leading-relaxed">
+                      Ready to start your project? Contact us for a free consultation. 
+                      Whether it's a small renovation or a large commercial build, we're here to help.
+                    </p>
+                  </div>
+
+                  <div className="space-y-6">
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 bg-brand-gold/20 rounded flex items-center justify-center text-brand-gold shrink-0">
+                        <MapPin />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-brand-dark text-lg">Our Location</h4>
+                        <p className="text-gray-600">1234 Design Avenue, Tech Park<br/>Mumbai, MH 400001</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 bg-brand-gold/20 rounded flex items-center justify-center text-brand-gold shrink-0">
+                        <Phone />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-brand-dark text-lg">Phone Number</h4>
+                        <p className="text-gray-600">+91 987 654 3210</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 bg-brand-gold/20 rounded flex items-center justify-center text-brand-gold shrink-0">
+                        <Mail />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-brand-dark text-lg">Email Address</h4>
+                        <p className="text-gray-600">hello@shoolinbuild.tech</p>
+                      </div>
+                    </div>
+
+                     <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 bg-brand-gold/20 rounded flex items-center justify-center text-brand-gold shrink-0">
+                        <Clock />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-brand-dark text-lg">Working Hours</h4>
+                        <p className="text-gray-600">Mon - Sat: 9:00 AM - 7:00 PM</p>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+
+                <motion.div 
+                  initial={{ opacity: 0, x: 30 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100"
+                >
+                  <h3 className="text-2xl font-bold text-brand-dark mb-6">Send a Message</h3>
+                  <form className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700">First Name</label>
+                        <input type="text" className="w-full px-4 py-3 rounded bg-gray-50 border border-gray-200 focus:border-brand-gold focus:outline-none transition-colors" placeholder="John" />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700">Last Name</label>
+                        <input type="text" className="w-full px-4 py-3 rounded bg-gray-50 border border-gray-200 focus:border-brand-gold focus:outline-none transition-colors" placeholder="Doe" />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-700">Email Address</label>
+                      <input type="email" className="w-full px-4 py-3 rounded bg-gray-50 border border-gray-200 focus:border-brand-gold focus:outline-none transition-colors" placeholder="john@example.com" />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-700">Project Type</label>
+                      <select className="w-full px-4 py-3 rounded bg-gray-50 border border-gray-200 focus:border-brand-gold focus:outline-none transition-colors text-gray-600">
+                        <option>Residential Construction</option>
+                        <option>Interior Design</option>
+                        <option>Commercial Renovation</option>
+                        <option>Other</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-700">Message</label>
+                      <textarea rows={4} className="w-full px-4 py-3 rounded bg-gray-50 border border-gray-200 focus:border-brand-gold focus:outline-none transition-colors" placeholder="Tell us about your project..."></textarea>
+                    </div>
+
+                    <button className="w-full py-4 bg-brand-dark text-white font-bold rounded hover:bg-brand-gold hover:text-brand-dark transition-all duration-300">
+                      Send Request
+                    </button>
+                  </form>
+                </motion.div>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // --- Main App Component ---
+      const ScrollToTop = () => {
+        const { pathname } = useLocation();
+        useEffect(() => {
+          window.scrollTo(0, 0);
+        }, [pathname]);
+        return null;
+      };
+
+      const App = () => {
+        return (
+          <HashRouter>
+            <ScrollToTop />
+            <div className="font-sans text-gray-900 bg-brand-light flex flex-col min-h-screen">
+              <Header />
+              <main className="flex-grow">
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/services" element={<Services />} />
+                  <Route path="/portfolio" element={<Portfolio />} />
+                  <Route path="/contact" element={<Contact />} />
+                </Routes>
+              </main>
+              <Footer />
+            </div>
+          </HashRouter>
+        );
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(
+        <React.StrictMode>
+          <App />
+        </React.StrictMode>
+      );
+    </script>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
